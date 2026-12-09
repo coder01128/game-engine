@@ -1,0 +1,7 @@
+node_modules/
+dist/
+screenshots/
+!docs/screenshots/
+.venv/
+__pycache__/
+*.out.js

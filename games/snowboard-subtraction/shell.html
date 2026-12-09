@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Snowboard Subtraction</title>
+<meta name="claude:search" content="Snowboard Subtraction: a 3D night snowboard race for kids. Ride a floodlit run down the mountain and jump through the gantry with the right answer to each take-away sum.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE playful race night. IDEA a floodlit snow run down a mountain, village lights below. PICTURE the painted title, then the 3D race.
+   COLOUR deep night blue, brilliant snow, cream panels, ink outlines, each rider's colour. TYPE Fredoka. LAYOUT full-screen scene, floating panels. */
+:root{color-scheme:light;--ink:#23304a;--cream:#fff6e3;--coral:#be3f2b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d1f6e;font-family:Fredoka,system-ui,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none}
+#stage{position:fixed;inset:0;touch-action:none;background:#0d1f6e}
+body[data-state=title] #stage{background:url(title-bg.webp) center bottom/cover no-repeat}
+#stage canvas{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+.panel{background:var(--cream);border:3px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink)}
+button{font:700 17px Fredoka,system-ui,sans-serif;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:14px;min-height:46px;padding:6px 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,background .12s;flex:none}
+button:hover{transform:translateY(-2px);background:#fff1cc}
+button:active{transform:translateY(1px)}
+button:focus-visible{outline:3px solid #2b6fff;outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:#fff}
+.chip{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink);flex:none}
+button[aria-pressed=true] .chip{border-color:#fff}
+.go{background:var(--coral);color:#fff;font-size:21px;padding:8px 30px;min-height:54px}
+.go:hover{background:#a83523}
+
+/* title */
+#titleUI{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:clamp(14px,4vh,40px) 12px calc(14px + env(safe-area-inset-bottom))}
+#titleUI>*{pointer-events:auto}
+.logo{margin:0;text-align:center;line-height:.95;font-size:clamp(48px,10vw,104px);font-weight:700;color:var(--cream);
+  text-shadow:0 0 0 var(--ink),3px 3px 0 var(--ink),-3px 3px 0 var(--ink),3px -3px 0 var(--ink),-3px -3px 0 var(--ink),0 4px 0 var(--ink),0 -4px 0 var(--ink),4px 0 0 var(--ink),-4px 0 0 var(--ink),0 9px 0 var(--ink)}
+.logo small{display:block;font-size:clamp(16px,2.6vw,22px);margin-top:10px;color:var(--ink);text-shadow:none;background:var(--cream);border:3px solid var(--ink);border-radius:999px;padding:3px 14px;width:max-content;margin-inline:auto}
+#pickCard{display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 14px;max-width:calc(100vw - 24px)}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#pickCard p{margin:0;font-size:14px;font-weight:600;text-align:center}
+.row .label{align-self:center;font-size:15px;font-weight:700}
+@media (max-height:500px){
+  #titleUI{padding-top:8px;padding-bottom:8px}
+  .logo{font-size:40px}.logo small{display:none}
+  #pickCard{gap:6px;padding:8px 10px}
+  #pickCard p{display:none}
+  #pickCard button{min-height:40px}
+}
+@media (max-height:500px) and (orientation:landscape){
+  #pickCard{align-self:flex-end;margin-right:12px}
+}
+
+/* race HUD */
+#hud{position:fixed;inset:0;pointer-events:none}
+body[data-state=title] #hud{display:none}
+body:not([data-state=title]) #titleUI{display:none}
+#hud .pill{position:absolute;top:calc(12px + env(safe-area-inset-top));display:flex;gap:6px;align-items:center;padding:5px;pointer-events:auto}
+#hud .pill span{font-size:20px;font-weight:700;padding:2px 10px}
+#left{left:12px}
+#right{right:12px}
+#quit,#hud .snd{min-height:40px;min-width:42px;padding:4px 10px;font-size:15px}
+.snd .off,.snd[data-off="1"] .on{display:none}
+.snd[data-off="1"] .off{display:inline}
+#pickCard .snd{font-size:15px;min-height:54px}
+#ask{position:absolute;top:calc(74px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:12px}
+#choices{display:flex;gap:10px}
+@media (orientation:landscape){#choices.away{visibility:hidden}}
+#sum[hidden]+#choices{display:none}
+#choices b{min-width:86px;padding:0 10px;text-align:center;font-size:38px;line-height:1.35;font-weight:700;background:var(--cream);border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink)}
+#choices b.mine{background:var(--ink);color:#fff;border-color:#fff}
+#sum{font-size:clamp(32px,7vw,54px);font-weight:700;background:var(--cream);border:4px solid var(--ink);border-radius:20px;padding:2px 24px;box-shadow:0 5px 0 var(--ink);white-space:nowrap}
+#map{position:absolute;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:150px;height:112px;background:color-mix(in srgb,#1b2f86 88%,transparent);border:3px solid var(--ink);border-radius:14px}
+#count{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-size:clamp(72px,16vw,140px);font-weight:700;color:var(--cream);text-shadow:4px 4px 0 var(--ink),-4px 4px 0 var(--ink),4px -4px 0 var(--ink),-4px -4px 0 var(--ink),0 8px 0 var(--ink)}
+#hint{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:8px 16px;font-size:16px;font-weight:600;text-align:center;max-width:min(440px,calc(100vw - 190px))}
+body:not([data-state=countdown]) #hint{display:none}
+#flash{position:absolute;left:50%;top:19%;transform:translate(-50%,-50%) scale(.8);font-size:clamp(28px,5.5vw,44px);font-weight:700;padding:6px 22px;border-radius:16px;border:4px solid var(--ink);opacity:0;transition:opacity .2s,transform .2s;white-space:nowrap}
+#flash.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#flash.good{background:#2e7d4f;color:#fff}
+#flash.bad{background:var(--cream);color:#b3362b}
+#joy{position:fixed;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:3px solid rgba(35,48,74,.7);background:rgba(255,246,227,.28);pointer-events:none}
+#joy i{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;background:var(--cream);border:3px solid var(--ink);transform:translate(-50%,-50%)}
+
+/* results: a centred modal */
+#results{position:fixed;inset:0;display:grid;place-items:center;background:rgba(35,48,74,.35);padding:16px}
+#results .panel{padding:22px 26px;text-align:center;max-width:420px;width:100%}
+#results h2{margin:0 0 6px;font-size:34px}
+#results p{margin:0 0 18px;font-size:18px;font-weight:600}
+@media (max-width:600px){
+  #hud .pill span{font-size:17px;padding:2px 6px}
+  #ask{top:calc(70px + env(safe-area-inset-top));gap:10px}
+  #sum{font-size:30px;padding:2px 16px}
+  #choices b{min-width:78px;font-size:32px}
+  #map{width:112px;height:84px}
+  #hint{font-size:14px;max-width:calc(100vw - 150px);left:auto;right:12px;transform:none}
+  button{font-size:16px;padding:6px 12px}
+}
+/* phones held sideways: keep the sum and answers out of the road */
+@media (max-height:500px){
+  #ask{top:calc(10px + env(safe-area-inset-top));gap:8px}
+  #sum{font-size:28px;padding:0 14px}
+  #choices b{min-width:70px;font-size:26px}
+}
+</style>
+</head>
+<body data-state="title">
+<div id="stage" aria-label="Race view. The board rides itself. Drag sideways to steer, flick left and right to slide, up to go faster, down to brake, or use the arrow keys."></div>
+
+<div id="titleUI">
+  <h1 class="logo">Snowboard Subtraction</h1>
+  <div id="pickCard" class="panel">
+    <div class="row" role="group" aria-label="Pick your rider">
+      <button data-rider="0" aria-pressed="true"><span class="chip" style="background:#f6b93b"></span>Bolt</button>
+      <button data-rider="1" aria-pressed="false"><span class="chip" style="background:#14a3a0"></span>Sparks</button>
+      <button data-rider="2" aria-pressed="false"><span class="chip" style="background:#d9482f"></span>Blaze</button>
+    </div>
+    <div class="row" role="group" aria-label="Pick your sums">
+      <span class="label">Sums</span>
+      <button data-level="0" aria-pressed="true">Within 10</button>
+      <button data-level="1" aria-pressed="false">Within 20</button>
+      <button data-level="2" aria-pressed="false">Two-digit</button>
+    </div>
+    <div class="row"><button id="start" class="go">Start race</button><button class="snd" type="button"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M16 9l6 6M22 9l-6 6"/></svg><span>Sound on</span></button></div>
+    <p>One run down the mountain · flick left and right to slide · jump through the right answer</p>
+  </div>
+</div>
+
+<div id="hud">
+  <div id="left" class="pill panel"><span id="lap">Gate 1/8</span><span id="pos">1st</span></div>
+  <div id="right" class="pill panel"><span id="stars">★ 0</span><button class="snd" type="button"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M16 9l6 6M22 9l-6 6"/></svg></button><button id="quit" aria-label="Quit to title">✕</button></div>
+  <div id="ask"><div id="sum" hidden></div><div id="choices" aria-label="Answers, left to right"><b></b><b></b><b></b></div></div>
+  <canvas id="map" aria-hidden="true"></canvas>
+  <div id="count" hidden>3</div>
+  <div id="hint" class="panel">Drag to steer. Flick left-right to slide. Up: faster. Down: brake. Arrows work too.</div>
+  <div id="flash" role="status"></div>
+</div>
+<div id="joy" hidden><i></i></div>
+
+<div id="results" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="resTitle">
+    <h2 id="resTitle">You won!</h2>
+    <p id="resText"></p>
+    <div class="row"><button id="again" class="go">Race again</button><button id="home">Pick a rider</button></div>
+  </div>
+</div>
