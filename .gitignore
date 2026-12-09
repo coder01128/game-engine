@@ -5,3 +5,7 @@ screenshots/
 .venv/
 __pycache__/
 *.out.js
+
+# private notes, never publish
+HANDOFF*.md
+*handoff*
